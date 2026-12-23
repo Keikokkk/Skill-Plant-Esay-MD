@@ -20,10 +20,11 @@ docking_job_<ProteinID>_<CAS>_<Timestamp>/
 
 ## Publication-Grade Molecular Docking Triptych (`docking_triptych_publication.svg/.pdf/.png`)
 
-- **Layout**: Pure white background (`#FFFFFF`), 3 horizontal panels (`~1.0 : 1.3 : 1.0`, default `3000 × 1150 px`, 300 DPI), optional bold sans-serif panel label (`A`) at top-left.
-- **Left panel**: Opaque steel-blue (or configured palette) whole-protein cartoon + bright-green ligand sticks + pixel-exact black dashed zoom rectangle (computed via same-camera PyMOL alpha-mask projection) with two solid black callout lines connecting to the center panel.
-- **Center panel**: Black dashed border frame, semi-transparent background protein cartoon (`0.78`), bright-green ligand sticks, cyan contact-residue sticks, non-overlapping black sans-serif `RES-NUM` labels, and PLIP-verified dashed interaction lines (classic yellow or color-coded by PLIP type).
-- **Right panel**: RDKit 2D ligand + radial colored circular residue nodes (`RES` / `CHAIN:NUM`) + color-coded PLIP dashed lines + optional 4.0 Å VdW pale-green outer halo circles + compact bottom Interactions legend.
+- **Layout**: Pure white background (`#FFFFFF`), 3 horizontal panels (default `3000 × 1150 px`, 300 DPI), **no top-left panel letter by default** (`panel_label: ""`; pass `--panel-label A` only if needed).
+- **Rendering engine**: Photorealistic smooth PyMOL ray tracing (`cmd.ray()`, `ray_trace_mode = 0`, soft `ray_shadows = 1`, `antialias = 2`, `transparency_mode = 2`).
+- **Left panel (3D Whole Protein)**: Opaque `#A98CC3` purple cartoon + warm yellow `#F2C94C` ligand sticks. Oriented upright (for transmembrane / ABC transporters, automatically places **TM domains on top and NBD/cytosolic domains on bottom**). Tight-cropped so the protein's **top and bottom edges align 0 px flush** with the center panel's black dashed border, with a pixel-exact black dashed zoom rectangle (from same-camera PyMOL alpha-mask projection) and two solid black callout lines connecting to the center panel.
+- **Center panel (3D Pocket Close-Up)**: Black dashed border frame, translucent `#A98CC3` background protein cartoon at **30% opacity (`cartoon_transparency = 0.70`)**, warm yellow `#F2C94C` ligand sticks, cyan-teal `#67BBC6` (`RGB(103, 187, 198)`) contact-residue sticks, non-overlapping foreground black sans-serif `RES-NUM` labels, and PLIP-verified dashed interaction lines color-coded by type (H-bond `#1B8A96`, hydrophobic `#8C6BA8`, etc.).
+- **Right panel (2D Interaction Diagram)**: Enlarged, bold RDKit 2D ligand (`680 × 540` canvas, `bondLineWidth = 4.6`, crisp dark carbons) + **borderless radial-gradient residue halos** (deepest at center fading smoothly to transparent at edges, `stroke="none"`: hydrophobic `#A98CC3`, H-bond `#67BBC6`, 4.0 Å VdW `#F2C94C`) + color-coded PLIP dashed lines + matching borderless gradient legend at bottom.
 - **Bottom caption**: Single centered line showing both docking partners (with PDB/AF identifier) and Binding Energy (`BE: -X.XX kcal/mol`) populated programmatically from `scores.csv`.
 
 ## Four-Dimensional Evaluation Rubric

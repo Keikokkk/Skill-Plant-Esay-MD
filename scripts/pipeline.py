@@ -521,6 +521,8 @@ def cmd_execute(args: argparse.Namespace) -> int:
             lay["figures"],
             show_vdw_halo=bool(get_cfg(cfg, "visualization.show_vdw_halo_2d", True)),
             dpi=int(get_cfg(cfg, "visualization.render_dpi", 300)),
+            style=str(get_cfg(cfg, "visualization.diagram_2d_style", "gradient-halos")),
+            bond_line_width=float(get_cfg(cfg, "visualization.triptych.bond_line_width_2d", 4.6)),
         )
         stats_png = render_energy_rmsd_summary(
             Path(pose_summary["scores_csv"]),

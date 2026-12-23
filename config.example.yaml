@@ -135,20 +135,25 @@ analysis:
   domain_annotation: true
 
 visualization:
-  palette: "blue-green-pub"               # blue-green-pub | purple-green | ice-blue-amber
-  diagram_2d_style: "reference-circles"   # reference-circles | ligplot-inspired
+  palette: "purple-gold-pub"              # purple-gold-pub | blue-green-pub | purple-green | ice-blue-amber
+  diagram_2d_style: "gradient-halos"      # gradient-halos (borderless radial fade) | reference-circles
   show_vdw_halo_2d: true                  # 4.0 A surrounding VdW pocket residues
   vdw_cutoff: 4.0
   render_dpi: 300
   image_width: 1920
   image_height: 1080
-  pymol_timeout: 180
+  pymol_timeout: 240
   min_pse_bytes: 1024
   triptych:
     enabled: true
-    panel_label: "A"                      # "" to hide panel letter
-    pocket_cartoon_transparency: 0.78
-    dash_style: "yellow"                  # yellow | by_type
+    panel_label: ""                       # "" to hide top-left panel letter (default); e.g. "A" to show
+    pocket_cartoon_transparency: 0.70     # 0.70 = 30% opacity of #A98CC3 in 3D pocket close-up
+    dash_style: "by_type"                 # by_type | yellow
+    ray_trace_mode: 0                     # 0 = smooth photorealistic PyMOL ray tracing
+    ray_shadows: 1                        # soft sculptural ray-traced shadows
+    upright_orientation: true             # upright alignment (TM on top, NBD on bottom for ABC/membrane proteins)
+    flush_overview_height: true           # tight-crop left protein so top/bottom align flush with center dashed frame
+    bond_line_width_2d: 4.6               # enlarged, bolded 2D ligand bonds
     be_display: "best"                    # best | mean_sd
     be_decimals: 2
     canvas_width_px: 3000

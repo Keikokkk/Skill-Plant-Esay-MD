@@ -54,6 +54,20 @@ Ask the user only when required inputs are missing or identity resolution is amb
    overwrite an existing non-empty run directory, never fabricate affinities or residue lists when
    a tool fails, and always report Vina's scientific boundaries (rigid-receptor noncovalent score,
    not experimental Kd/Ki or MD proof).
+7. **Default publication figure standard (`purple-gold-pub` + smooth PyMOL `ray`)**:
+   - **Colors**: Whole 3D protein `#A98CC3` (0% transparency); 3D pocket close-up protein `#A98CC3`
+     at 30% opacity (`cartoon_transparency = 0.70`, `transparency_mode = 2`); ligand `#F2C94C`
+     (warm yellow); PLIP contact residue sticks `#67BBC6` (`RGB(103, 187, 198)` cyan-teal);
+     PLIP dashes color-coded by interaction type (H-bond `#1B8A96`, hydrophobic `#8C6BA8`).
+   - **3D Rendering & Orientation**: Explicit PyMOL `cmd.ray()` (`ray_trace_mode = 0`, soft
+     `ray_shadows = 1`, `antialias = 2`). Orient upright with transmembrane (TM) domains at top and
+     nucleotide-binding/cytosolic (NBD) domains at bottom for membrane/ABC transporters. Tight-crop
+     the left 3D overview so the protein's top and bottom edges align 0 px flush with the center
+     panel's black dashed border.
+   - **Triptych & 2D Diagram**: Omit top-left panel letter by default (`panel_label: ""`); render
+     the right 2D diagram with an enlarged, bold molecular structure (`bondLineWidth = 4.6`) and
+     borderless radial-gradient residue halos (deepest at center fading to transparent at edges,
+     no solid outline stroke).
 
 ## Execution Steps
 

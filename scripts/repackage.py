@@ -56,6 +56,8 @@ def repackage_run(
         lay["figures"],
         show_vdw_halo=bool(get_cfg(cfg, "visualization.show_vdw_halo_2d", True)),
         dpi=int(get_cfg(cfg, "visualization.render_dpi", 300)),
+        style=str(get_cfg(cfg, "visualization.diagram_2d_style", "gradient-halos")),
+        bond_line_width=float(get_cfg(cfg, "visualization.triptych.bond_line_width_2d", 4.6)),
     )
     render_energy_rmsd_summary(
         lay["docking"] / "scores.csv",
@@ -104,7 +106,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run_dir", help="Completed easy-MD run directory")
     parser.add_argument("--config", help="Optional config.yaml override")
-    parser.add_argument("--palette", choices=["blue-green-pub", "purple-green", "ice-blue-amber"])
+    parser.add_argument("--palette", choices=["purple-gold-pub", "blue-green-pub", "purple-green", "ice-blue-amber"])
     parser.add_argument("--panel-label", help="Override top-left panel label (e.g. A, B, or empty)")
     parser.add_argument("--be-display", choices=["best", "mean_sd"])
     parser.add_argument("--no-zip", action="store_true")
