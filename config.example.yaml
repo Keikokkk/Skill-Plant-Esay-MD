@@ -1,0 +1,157 @@
+# easy-MD V3.0 — Plant Protein–Small-Molecule Automated Molecular Docking Configuration
+
+environment:
+  mode: "wsl"
+  wsl_distro: "Ubuntu"
+  conda_env: "plant_docking"
+  python_bin: "<CONDA_ROOT>/envs/plant_docking/bin/python"
+  output_root: "/mnt/d/docking_results/easy_MD"
+  vina_cmd: "<CONDA_ROOT>/envs/plant_docking/bin/vina"
+  obabel_cmd: "<CONDA_ROOT>/envs/plant_docking/bin/obabel"
+  fpocket_cmd: "<CONDA_ROOT>/envs/plant_docking/bin/fpocket"
+  p2rank_cmd: "<HOME>/opt/p2rank_2.5/prank"
+  pymol_headless_cmd: "<CONDA_ROOT>/envs/plant_docking/bin/pymol"
+
+plant_protein:
+  taxonomy_filter: "Viridiplantae"
+  source_priority: ["local", "rcsb_pdb", "alphafold_db"]
+  pdb_candidates: 15
+  request_timeout: 30
+  max_pdb_resolution: 2.5
+  max_cryoem_resolution: 3.0
+  min_plddt_pocket: 70.0
+  trim_terminal_idr: true
+  idr_plddt_cutoff: 50.0
+  idr_min_length: 15
+  subcellular_ph_preset: "cytosol"        # cytosol(7.4) | stroma(8.0) | vacuole(5.5) | apoplast(5.5)
+  ph: 7.4
+  metal_proximity_cutoff: 10.0
+  retain_cofactors:
+    - "HEM"
+    - "HEME"
+    - "FAD"
+    - "FMN"
+    - "NAD"
+    - "NAP"
+    - "NDP"
+    - "UDP"
+    - "UDG"
+    - "U2G"
+    - "SAM"
+    - "SAH"
+    - "COA"
+    - "ACO"
+    - "ATP"
+    - "ADP"
+    - "AKG"
+    - "PLP"
+    - "TPP"
+    - "ASC"
+    - "CLA"
+    - "FES"
+    - "SF4"
+  retain_metals: ["MG", "ZN", "MN", "FE", "CU", "CA"]
+  water_names: ["HOH", "WAT", "H2O", "DOD"]
+  buffer_names:
+    - "PEG"
+    - "GOL"
+    - "EDO"
+    - "SO4"
+    - "PO4"
+    - "ACT"
+    - "EOH"
+    - "MPD"
+    - "PG4"
+    - "PGE"
+    - "PG0"
+    - "BOG"
+    - "OCT"
+    - "DMS"
+    - "DMF"
+    - "DMSO"
+    - "IPA"
+    - "TRS"
+    - "BME"
+    - "CIT"
+    - "ACY"
+    - "MES"
+    - "FMT"
+    - "IMD"
+    - "IOD"
+    - "NA"
+    - "CL"
+    - "NO3"
+    - "SDS"
+    - "URE"
+    - "NAG"
+    - "MAN"
+
+ligand:
+  cas_verify_xref: true
+  use_dimorphite_dl: true
+  ph: 7.4
+  ph_tolerance: 0.5
+  num_conformers: 50
+  prune_rms_thresh: 0.5
+  conformer_seed: 42
+  force_field: "MMFF94"                   # automatic fallback to UFF
+  rigid_macrocycles: true
+
+docking:
+  box_strategy: "auto"                    # auto: co_crystal -> uniprot_site -> p2rank_fpocket -> explicit
+  box_padding: 8.0
+  box_min_size: 20.0
+  box_max_size: 30.0
+  blind_padding: 4.0
+  run_redocking_if_cocrystal: true
+  redocking_rmsd_threshold: 2.0
+  redocking_rmsd_borderline: 3.0
+  scoring_function: "vina"                # vina | vinardo | ad4
+  seeds: [42, 2024, 8888]
+  exhaustiveness: 32                      # fast preview can use 16
+  num_modes: 9
+  energy_range: 3.0
+  cpu_leave_free: 1
+  convergence_rmsd_threshold: 2.0
+  cluster_binding_modes: true
+  cluster_energy_window: 2.0
+  cluster_rmsd_threshold: 2.0
+  top_clusters_to_report: 3
+  expected_runtime: "typically 2-15 minutes on 16-core WSL; protein/box dependent"
+
+analysis:
+  sole_classifier: "PLIP"
+  lig_chain: "L"
+  plip_timeout: 120
+  plip_interactions:
+    - "hydrogen_bonds"
+    - "hydrophobic_contacts"
+    - "pi_stacking"
+    - "pi_cation"
+    - "salt_bridges"
+    - "metal_complexes"
+    - "halogen_bonds"
+    - "water_bridges"
+  domain_annotation: true
+
+visualization:
+  palette: "blue-green-pub"               # blue-green-pub | purple-green | ice-blue-amber
+  diagram_2d_style: "reference-circles"   # reference-circles | ligplot-inspired
+  show_vdw_halo_2d: true                  # 4.0 A surrounding VdW pocket residues
+  vdw_cutoff: 4.0
+  render_dpi: 300
+  image_width: 1920
+  image_height: 1080
+  pymol_timeout: 180
+  min_pse_bytes: 1024
+  triptych:
+    enabled: true
+    panel_label: "A"                      # "" to hide panel letter
+    pocket_cartoon_transparency: 0.78
+    dash_style: "yellow"                  # yellow | by_type
+    be_display: "best"                    # best | mean_sd
+    be_decimals: 2
+    canvas_width_px: 3000
+    canvas_height_px: 1150
+  validate_outputs: true
+  create_zip: true

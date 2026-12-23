@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ title }} — easy-MD V3.0 分子对接分析报告</title>
+<style>
+  :root {
+    --bg: #f6f8fb; --card: #ffffff; --ink: #1f2937; --muted: #6b7280;
+    --accent: #1d4ed8; --border: #e5e7eb; --ok: #15803d; --warn: #b45309; --bad: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+         background: var(--bg); color: var(--ink); line-height: 1.65; }
+  .wrap { max-width: 1180px; margin: 28px auto; padding: 0 20px 60px; }
+  header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff;
+           padding: 28px 32px; border-radius: 14px; margin-bottom: 22px; }
+  header h1 { margin: 0 0 8px; font-size: 24px; }
+  header p { margin: 0; opacity: 0.9; font-size: 14px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+          padding: 22px 26px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  h2 { margin: 0 0 14px; font-size: 18px; color: #111827; border-bottom: 2px solid #eff6ff; padding-bottom: 8px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  .kpi { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .kpi .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .kpi .value { font-size: 20px; font-weight: 700; margin-top: 4px; color: #0f172a; }
+  .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .badge.ok { background: #dcfce7; color: var(--ok); }
+  .badge.warn { background: #fef3c7; color: var(--warn); }
+  .badge.bad { background: #fee2e2; color: var(--bad); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 10px; }
+  th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { background: #f8fafc; font-weight: 600; color: #374151; }
+  figure { margin: 14px 0 0; text-align: center; }
+  figure img { max-width: 100%; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+  figcaption { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+  .fig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 18px; }
+  .alert { padding: 12px 16px; border-radius: 8px; font-size: 13.5px; margin: 10px 0; }
+  .alert.warn { background: #fffbeb; border-left: 4px solid #d97706; color: #78350f; }
+  .alert.bad { background: #fef2f2; border-left: 4px solid #dc2626; color: #7f1d1d; }
+  .alert.info { background: #eff6ff; border-left: 4px solid #2563eb; color: #1e3a8a; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+  ul { margin: 8px 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>{{ title }}</h1>
+    <p>生成时间：{{ generated_at }} ｜ 工作流：easy-MD V3.0（植物蛋白-小分子自动化分子对接）｜ 唯一作用力源：PLIP</p>
+  </header>
+
+  {% if triptych_b64 %}
+  <div class="card">
+    <h2>1. 论文发表级分子对接三联图（3D 整体 + 3D 口袋特写 + 2D 作用力图）</h2>
+    <figure>
+      <img src="data:image/png;base64,{{ triptych_b64 }}" alt="Publication Molecular Docking Triptych">
+      <figcaption>图 1. {{ caption_text }}（矢量源文件：<code>06_figures/docking_triptych_publication.svg</code> / <code>.pdf</code>）</figcaption>
+    </figure>
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <h2>2. 四维科学评价核心指标总览</h2>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="label">最佳结合能 (BE)</div>
+        <div class="value">{{ "%.2f"|format(eval.best_affinity) }} kcal/mol</div>
+        <div class="sub">三组均值：{{ "%.2f"|format(eval.mean_top1) }} ± {{ "%.2f"|format(eval.std_top1) }} ｜ <span class="badge {{ eval.affinity_badge }}">{{ eval.affinity_grade }}</span></div>
+      </div>
+      <div class="kpi">
+        <div class="label">配体效率 (LE)</div>
+        <div class="value">{{ "%.3f"|format(eval.ligand_efficiency) }}</div>
+        <div class="sub">-ΔG / 重原子数 ({{ eval.heavy_atoms }})</div>
+      </div>
+      <div class="kpi">
+        <div class="label">三组 Top-1 原位 RMSD</div>
+        <div class="value">{% if eval.mean_top1_rmsd is not none %}{{ "%.2f"|format(eval.mean_top1_rmsd) }} Å{% else %}N/A{% endif %}</div>
+        <div class="sub">主簇占比：{{ "%.1f"|format(eval.dominant_cluster_pct) }}% ｜ <span class="badge {{ eval.convergence_badge }}">{{ eval.convergence_grade }}</span></div>
+      </div>
+      <div class="kpi">
+        <div class="label">结构与协议可信度</div>
+        <div class="value">{{ eval.structure_badge_text }}</div>
+        <div class="sub">重对接 RMSD：{{ eval.redocking_text }}</div>
+      </div>
+    </div>
+    {% for warn in eval.warnings %}
+    <div class="alert {{ warn.level }}">{{ warn.message }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <h2>3. 体系元数据（植物蛋白受体 & 小分子配体）</h2>
+    <table>
+      <tr><th style="width:22%">项目</th><th>详细信息</th></tr>
+      <tr><td>蛋白受体</td><td>{{ protein.display_name }}（物种：{{ protein.organism or '未标注' }}；来源：{{ protein.source }}；标识：<code>{{ protein.structure_id }}</code>）</td></tr>
+      <tr><td>结构质量</td><td>实验方法：{{ protein.method or 'N/A' }}；分辨率：{{ protein.resolution if protein.resolution else 'N/A' }} Å；口袋平均 pLDDT：{{ "%.1f"|format(protein.pocket_plddt) if protein.pocket_plddt is not none else 'N/A（实验结构）' }}</td></tr>
+      <tr><td>保留的链 / 辅因子 / 金属</td><td>链：{{ prep.chains|join(', ') }}；辅因子：{{ prep.cofactors|join(', ') if prep.cofactors else '无' }}；金属离子：{{ prep.metals|join(', ') if prep.metals else '无' }}；质子化 pH：{{ prep.ph }}</td></tr>
+      <tr><td>小分子配体</td><td>{{ ligand.name }}（CAS：<code>{{ ligand.cas or 'N/A' }}</code>；PubChem CID：<code>{{ ligand.cid or 'N/A' }}</code>；分子式：{{ ligand.formula or 'N/A' }}）</td></tr>
+      <tr><td>配体理化参数（参考）</td><td>MW: {{ ligand.mw }} Da ｜ LogP: {{ ligand.logp }} ｜ HBD/HBA: {{ ligand.hbd }}/{{ ligand.hba }} ｜ TPSA: {{ ligand.tpsa }} Å² ｜ 可旋转键: {{ ligand.rotatable_bonds }}</td></tr>
+      <tr><td>结合位点与盒子</td><td>依据：{{ box.source }}（Tier {{ box.tier }}）；中心：<code>{{ box.center }}</code>；尺寸：<code>{{ box.size }}</code> Å</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>4. 三组独立对接打分与多结合态聚类</h2>
+    <table>
+      <thead><tr><th>聚类 / 运行</th><th>种子</th><th>最佳亲和力 (kcal/mol)</th><th>构象数 / 占比</th><th>代表构象说明</th></tr></thead>
+      <tbody>
+        {% for row in run_summary %}
+        <tr><td>Run {{ row.run }}</td><td>{{ row.seed }}</td><td>{{ "%.2f"|format(row.best_affinity) }}</td><td>{{ row.num_modes }} modes</td><td>Top-1 in-place RMSD vs Global Best: {{ "%.2f"|format(row.rmsd_to_best) }} Å</td></tr>
+        {% endfor %}
+        {% for cl in clusters %}
+        <tr><td><strong>Cluster {{ cl.cluster_id }}</strong></td><td>多种子聚类</td><td>{{ "%.2f"|format(cl.best_affinity) }}（均值 {{ "%.2f"|format(cl.mean_affinity) }}）</td><td>{{ cl.size }} / {{ "%.1f"|format(cl.occupancy_pct) }}%</td><td>代表：Run {{ cl.rep_run }} Mode {{ cl.rep_mode }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if energy_rmsd_b64 %}
+    <figure>
+      <img src="data:image/png;base64,{{ energy_rmsd_b64 }}" alt="Affinity and RMSD Summary">
+      <figcaption>图 2. 三组独立对接结合自由能分布（左）与 Top-1 构象对称校正原位 RMSD 收敛热图（右）</figcaption>
+    </figure>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>5. PLIP 非共价与金属配位作用力及功能域定位</h2>
+    <p>总相互作用数：<strong>{{ plip.interaction_count }}</strong> ｜ 分类统计：
+      {% for k, v in plip.counts.items() %}<code>{{ k }}: {{ v }}</code> {% endfor %}</p>
+    <table>
+      <thead><tr><th>残基</th><th>原始编号</th><th>作用力类型</th><th>距离 (Å)</th><th>角度 (°)</th><th>所属功能域 / 注释</th></tr></thead>
+      <tbody>
+        {% for item in plip.interactions %}
+        <tr>
+          <td><strong>{{ item.protein_residue_name }}-{{ item.protein_residue_number }}</strong> (Chain {{ item.protein_chain }})</td>
+          <td>{{ item.original_residue_number or item.protein_residue_number }}</td>
+          <td>{{ item.interaction_type }}</td>
+          <td>{{ "%.2f"|format(item.distance) if item.distance is not none else '-' }}</td>
+          <td>{{ "%.1f"|format(item.angle) if item.angle is not none else '-' }}</td>
+          <td>{{ item.domain_annotation or '-' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="fig-grid">
+      {% if fig_3d_pocket_b64 %}
+      <figure>
+        <img src="data:image/png;base64,{{ fig_3d_pocket_b64 }}" alt="3D Pocket Detail">
+        <figcaption>图 3. 3D 结合口袋局部特写（PyMOL 可编辑会话：<code>06_figures/interaction_visualization.pse</code>）</figcaption>
+      </figure>
+      {% endif %}
+      {% if fig_2d_b64 %}
+      <figure>
+        <img src="data:image/png;base64,{{ fig_2d_b64 }}" alt="2D Interaction Diagram">
+        <figcaption>图 4. 2D 平面相互作用图（矢量文件：<code>06_figures/interaction_2D.svg</code> / <code>.pdf</code>）</figcaption>
+      </figure>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>6. 植物湿实验验证建议与科学局限性声明</h2>
+    <ul>
+      {% for rec in eval.wetlab_recommendations %}
+      <li>{{ rec }}</li>
+      {% endfor %}
+    </ul>
+    <div class="alert info">
+      <strong>科学局限性声明：</strong>AutoDock Vina 为刚性受体-柔性配体非共价经验打分函数，不直接模拟共价键形成、酶原激活或大尺度诱导契合构象变化；结合能打分仅作相对排序估算，不能直接换算为实验解离常数 Kd / Ki 或体内活性证明。发表高水平论文前，建议对核心体系进一步开展分子动力学（MD）模拟、MM-GBSA 结合自由能计算及植物定点突变/体外亲和力验证。
+    </div>
+  </div>
+</div>
+</body>
+</html>
